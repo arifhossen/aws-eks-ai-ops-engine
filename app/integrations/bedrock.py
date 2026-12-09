@@ -51,7 +51,6 @@ class BedrockClient:
                 messages=[{"role": "user", "content": [{"text": prompt}]}],
                 inferenceConfig={
                     "maxTokens": self.settings.bedrock_max_tokens,
-                    "temperature": self.settings.bedrock_temperature,
                 },
             )
             text = "".join(

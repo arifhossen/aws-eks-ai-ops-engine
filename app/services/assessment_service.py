@@ -10,8 +10,14 @@ SYSTEM_POLICY = (
     "Do not recommend direct autonomous mutation. Distinguish facts from hypotheses. "
     "Return only valid JSON with keys: summary, likely_causes (array), "
     "evidence_observations (array), recommended_validation (array), "
-    "confidence (low|medium|high), limitations (array)."
+    "confidence (low|medium|high), limitations (array). "
+    "Every array item must be a plain string, never an object."
 )
+
+def _text(item) -> str:
+    if isinstance(item, dict):
+        return " - ".join(str(v) for v in item.values())
+    return str(item)
 
 class AssessmentService:
     def __init__(self, bedrock: BedrockClient, settings: Settings | None = None):
@@ -45,9 +51,9 @@ class AssessmentService:
             assessment_id=str(uuid.uuid4()),
             assessment_type=request.assessment_type,
             summary=str(result["summary"])[:3000],
-            likely_causes=[str(x)[:500] for x in result["likely_causes"][:10]],
-            evidence_observations=[str(x)[:500] for x in result["evidence_observations"][:10]],
-            recommended_validation=[str(x)[:500] for x in result["recommended_validation"][:10]],
+            likely_causes=[_text(x)[:500] for x in result["likely_causes"][:10]],
+            evidence_observations=[_text(x)[:500] for x in result["evidence_observations"][:10]],
+            recommended_validation=[_text(x)[:500] for x in result["recommended_validation"][:10]],
             confidence=result["confidence"],
-            limitations=[str(x)[:500] for x in result["limitations"][:10]],
+            limitations=[_text(x)[:500] for x in result["limitations"][:10]],
         )
