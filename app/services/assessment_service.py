@@ -27,8 +27,11 @@ class AssessmentService:
     def assess(self, request: AssessmentRequest) -> AssessmentResponse:
         if len(request.evidence) > self.settings.max_evidence_items:
             raise ValueError("Too many evidence items")
+        def clean(value: str) -> str:
+            return sanitize_evidence(value, self.settings.max_evidence_chars)
+
         evidence = [
-            {"source": item.source, "content": sanitize_evidence(item.content, self.settings.max_evidence_chars)}
+            {"source": clean(item.source), "content": clean(item.content)}
             for item in request.evidence
         ]
         prompt = (
@@ -37,8 +40,8 @@ class AssessmentService:
             + "Never decide rollout promotion or rollback; those belong to deterministic systems.\n"
             + json.dumps({
                 "assessment_type": request.assessment_type,
-                "subject": request.subject,
-                "context": request.context,
+                "subject": clean(request.subject),
+                "context": clean(request.context),
                 "evidence": evidence,
             }, ensure_ascii=False)
         )
